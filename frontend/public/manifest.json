@@ -1,0 +1,16 @@
+{
+  "name": "Christmas3D • Không Gian Giáng Sinh 2026",
+  "short_name": "Christmas3D",
+  "description": "Không gian Giáng Sinh 3D lung linh nhiệm màu với cây thông tương tác, thiệp chúc và nhạc Noel",
+  "start_url": "/?view=tree",
+  "display": "standalone",
+  "background_color": "#070c12",
+  "theme_color": "#dc2626",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

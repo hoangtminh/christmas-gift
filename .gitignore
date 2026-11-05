@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js & build outputs
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment variables & secrets (keep *.env.example)
+.env
+.env.*
+!.env.example
+
+# Databases, runtime stores & user uploads
+*.db
+*.db-shm
+*.db-wal
+*.db.bak
+*.sqlite
+*.sqlite3
+data/
+backend/data/
+uploads/
+backend/uploads/
+
+# Logs & OS / Editor files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Raw downloaded 3D asset packs & archives (runtime assets live in frontend/public/)
+*.zip
+KayKit_Holiday_Bits_1.0_FREE/
+Blocky-Winter-Christmas-v1.1-GLB-zfix1113/
+Voxel Christmas 2019/
+
+# Local AI agent tooling, starter pack & scratch files
+.agent/
+.agents/
+.gemini/
+.impeccable/
+.taste-skill/
+assets/
+scratch/
+skills-lock.json
+index.html
