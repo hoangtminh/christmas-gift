@@ -1,0 +1,13 @@
+node_modules
+dist
+uploads
+data/multiplayer_store.json
+.env
+.env.*
+*.db
+*.db.bak
+*.log
+npm-debug.log*
+.git
+.gitignore
+
