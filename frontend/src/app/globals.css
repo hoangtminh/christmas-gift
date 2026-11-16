@@ -1,0 +1,211 @@
+@font-face {
+  font-family: 'ChristmasJewelry';
+  src: url('/fonts/ChristmasJewelry-VN.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Arkusi';
+  src: url('/fonts/Arkusi-VN.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mochary';
+  src: url('/fonts/Mochary-VN.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Catseye';
+  src: url('/fonts/CatseyeBold-VN.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HomeChristmas';
+  src: url('/fonts/HomeChristmas-VN.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TheBoldFont';
+  src: url('/fonts/TheBoldFont-VN.ttf') format('truetype');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'WelcomeChristmas';
+  src: url('/fonts/WelcomeChristmas-VN.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LucidaConsole';
+  src: url('/fonts/LucidaConsole-VN.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PlayfulChristmas';
+  src: url('/fonts/PlayfulChristmas-VN.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BritannicBold';
+  src: url('/fonts/BritannicBold-VN.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 238, 214, 187;
+  --background-start-rgb: 4, 10, 22;
+  --background-end-rgb: 15, 34, 66;
+}
+
+body {
+  color: #EED6BB;
+  background: radial-gradient(circle at 50% 25%, #060E1F 0%, #020611 55%, #000104 100%);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: 'Nunito', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  caret-color: #F8AD1E;
+}
+
+::selection {
+  background-color: #B11E31;
+  color: #EED6BB;
+}
+
+:focus-visible {
+  outline: 2px solid #F8AD1E;
+  outline-offset: 2px;
+}
+
+dialog.hearth-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.hearth-dialog::backdrop {
+  background: rgba(4, 10, 22, 0.85);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Custom Hearth Scrollbar */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #1B3664 #040A16;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #040A16;
+}
+::-webkit-scrollbar-thumb {
+  background: #1B3664;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B11E31;
+}
+
+/* Solid Hearth Surface (Unified with DESIGN.md Palette — Zero Blur over 3D Scenes) */
+.festive-glass {
+  background: #0E2240;
+  border: 1px solid rgba(238, 214, 187, 0.28);
+  box-shadow: inset 0 2px 0 rgba(248, 250, 252, 0.45), 0 12px 28px rgba(4, 10, 22, 0.72);
+}
+
+.festive-glass-glow {
+  background: #0E2240;
+  border: 1px solid rgba(248, 173, 30, 0.55);
+  box-shadow: inset 0 2px 0 rgba(248, 250, 252, 0.5), 0 0 22px rgba(248, 173, 30, 0.16), 0 12px 28px rgba(4, 10, 22, 0.78);
+}
+
+/* Glowing text */
+.text-glow-red {
+  text-shadow: 0 0 12px rgba(177, 30, 49, 0.65), 0 0 24px rgba(177, 30, 49, 0.3);
+}
+
+.text-glow-gold {
+  text-shadow: 0 2px 12px rgba(248, 173, 30, 0.45);
+}
+
+.text-glow-white {
+  text-shadow: 0 0 8px rgba(238, 214, 187, 0.65);
+}
+
+/* Canvas drawing layer */
+canvas.drawing-board {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Horizontal Running Text Marquee Animation */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marquee-scroll 16s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-swing,
+  .animate-swing-slow,
+  .animate-spin-slow,
+  .animate-float,
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce,
+  .animate-fadeIn,
+  .animate-slideDown,
+  .animate-scale-in,
+  .animate-fade-in {
+    animation: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
