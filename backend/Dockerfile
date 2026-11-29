@@ -17,10 +17,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package*.json ./
-RUN npm ci --only=production
+RUN npm ci --omit=dev && mkdir -p /app/data /app/uploads
 
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/data ./data
 
 EXPOSE 4000
 

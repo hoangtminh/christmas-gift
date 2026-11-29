@@ -6,6 +6,7 @@ import { TreesModule } from './trees/trees.module';
 import { WishesModule } from './wishes/wishes.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { MultiplayerModule } from './multiplayer/multiplayer.module';
+import { HealthController } from './health.controller';
 
 @Module({
   imports: [
@@ -17,5 +18,6 @@ import { MultiplayerModule } from './multiplayer/multiplayer.module';
     NotificationsModule,
     MultiplayerModule,
   ],
+  controllers: [HealthController],
 })
 export class AppModule {}

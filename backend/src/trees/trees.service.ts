@@ -23,7 +23,13 @@ export class TreesService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    await this.ensureCommunityTree();
+    try {
+      await this.ensureCommunityTree();
+    } catch (error) {
+      this.logger.warn(
+        `Skipped community tree warm-up at startup: ${(error as Error)?.message || error}`,
+      );
+    }
   }
 
   /**
