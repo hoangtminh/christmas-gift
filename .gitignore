@@ -3,8 +3,13 @@ node_modules/
 .pnp
 .pnp.js
 
-# Next.js & build outputs
+# Next.js, OpenNext, Wrangler & build outputs
 .next/
+.open-next/
+.wrangler/
+.dev.vars
+.dev.vars.*
+cloudflare-env.d.ts
 out/
 build/
 dist/
