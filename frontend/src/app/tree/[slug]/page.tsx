@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import * as THREE from 'three';
 import { toast } from 'sonner';
@@ -317,12 +318,12 @@ export default function PersonalTreePage() {
           <p className="text-sm text-[#EED6BB]/80 leading-relaxed mb-6">
             Cây thông Noel bạn đang tìm có thể chưa được tạo hoặc đường dẫn không còn khả dụng.
           </p>
-          <a
+          <Link
             href="/"
             className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-gradient-to-b from-[#B11E31] to-[#941828] hover:brightness-110 text-[#EED6BB] font-baloo font-extrabold text-sm border border-[#EED6BB]/35 shadow-lg transition"
           >
             <span>Về Trang Chủ</span>
-          </a>
+          </Link>
         </div>
       </div>
     );
