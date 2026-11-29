@@ -5,7 +5,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import * as nodemailer from 'nodemailer';
@@ -695,13 +695,13 @@ export class AuthService {
     };
     const accessToken = this.jwtService.sign(payload, {
       secret: getJwtSecret(),
-      expiresIn: process.env.JWT_EXPIRES_IN || '30m',
+      expiresIn: (process.env.JWT_EXPIRES_IN || '30m') as JwtSignOptions['expiresIn'],
     });
     const refreshToken = this.jwtService.sign(
       { ...payload, jti: crypto.randomUUID() },
       {
         secret: getJwtRefreshSecret(),
-        expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+        expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as JwtSignOptions['expiresIn'],
       },
     );
     return { accessToken, refreshToken };
