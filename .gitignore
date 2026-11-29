@@ -54,7 +54,10 @@ KayKit_Holiday_Bits_1.0_FREE/
 Blocky-Winter-Christmas-v1.1-GLB-zfix1113/
 Voxel Christmas 2019/
 
-# Local AI agent tooling, starter pack & scratch files
+# Local AI agent tooling, internal docs & scratch files
+docs/
+plan/
+h_ng_d_n_*.md
 .agent/
 .agents/
 .gemini/
