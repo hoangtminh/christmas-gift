@@ -20,5 +20,12 @@
     "observability": {
         "enabled": true
     },
-    "previews": {}
+    "vars": {
+        "NEXT_PUBLIC_API_URL": "https://christmas-gift-vgoh.onrender.com/api"
+    },
+    "previews": {
+        "vars": {
+            "NEXT_PUBLIC_API_URL": "https://christmas-gift-vgoh.onrender.com/api"
+        }
+    }
 }
