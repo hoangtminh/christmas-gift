@@ -287,14 +287,7 @@ function TreeClickRaycaster({
         if (typeof document !== 'undefined' && document.pointerLockElement) {
           try {
             document.exitPointerLock?.();
-          } catch (err) {}
-          setTimeout(() => {
-            if (document.pointerLockElement) {
-              try {
-                document.exitPointerLock?.();
-              } catch (err) {}
-            }
-          }, 50);
+          } catch {}
         }
 
         onTreeClick(localPoint);

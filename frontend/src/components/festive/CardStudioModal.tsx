@@ -1661,6 +1661,7 @@ export function CardStudioModal({
   clickCoordinates,
 }: CardStudioModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const closingInternallyRef = useRef(false);
   const photoInputId = useId();
   const colorInputId = useId();
   const canvasStageId = useId();
@@ -1747,11 +1748,22 @@ export function CardStudioModal({
     };
   }, []);
 
+  const handleClose = useCallback(() => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) {
+      closingInternallyRef.current = true;
+      dialog.close();
+      dialog.returnValue = '';
+    }
+    onClose();
+  }, [onClose]);
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
     if (isOpen && !dialog.open) {
+      closingInternallyRef.current = false;
       try {
         dialog.showModal();
       } catch {
@@ -1782,7 +1794,7 @@ export function CardStudioModal({
     const onPointerUp = (e: PointerEvent) => {
       if (pressedOutside && isOutsideDialog(e)) {
         pressedOutside = false;
-        onClose();
+        handleClose();
         return;
       }
       pressedOutside = false;
@@ -1794,7 +1806,7 @@ export function CardStudioModal({
       dialog.removeEventListener('pointerdown', onPointerDown);
       dialog.removeEventListener('pointerup', onPointerUp);
     };
-  }, [onClose]);
+  }, [handleClose]);
 
   const initCanvas = useCallback(() => {
     const ctx = getDrawingContext();
@@ -2473,7 +2485,7 @@ export function CardStudioModal({
       needsFreshCanvasRef.current = true;
 
       onWishCreated();
-      onClose();
+      handleClose();
       toast.success('🎉 Treo thiệp lên cây thành công!', {
         description: `Tấm thiệp cùng ${selectedDecor.name} đã được gắn lung linh trên cây thông.`,
       });
@@ -2524,11 +2536,15 @@ export function CardStudioModal({
       aria-labelledby="card-studio-heading"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        handleClose();
       }}
       onClose={() => {
         const dialog = dialogRef.current;
         if (dialog) dialog.returnValue = '';
+        if (closingInternallyRef.current) {
+          closingInternallyRef.current = false;
+          return;
+        }
         if (isOpen) onClose();
       }}
       style={{
@@ -2554,7 +2570,7 @@ export function CardStudioModal({
           >
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               aria-label="Đóng khung viết thiệp Giáng Sinh"
               className="absolute top-3 right-2.5 sm:top-3.5 sm:right-3 min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center rounded-lg text-[#EED6BB]/75 hover:text-[#EED6BB] hover:bg-white/10 transition cursor-pointer z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F8AD1E]"
               title="Đóng (Esc)"

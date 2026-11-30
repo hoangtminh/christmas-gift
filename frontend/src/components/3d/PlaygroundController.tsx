@@ -1263,7 +1263,13 @@ export function PlaygroundController({
               <DecorationModel type={heldDecorType} />
             </group>
           ) : controllerHeldItem && !(controllerHeldItem === 'snowball' && hideHeldSnowball) ? (
-            <group rotation={[0.15, -0.25, 0.1]}>
+            <group
+              rotation={
+                controllerHeldItem === 'candy_cane' || controllerHeldItem === 'sparkler'
+                  ? [0.5, Math.PI + 0.25, -0.08]
+                  : [0.15, -0.25, 0.1]
+              }
+            >
               <CalibratedHeldItem
                 item={controllerHeldItem}
                 scale={controllerHeldItem === 'gift_box' ? 0.72 : 1.0}

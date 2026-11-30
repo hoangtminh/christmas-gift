@@ -167,8 +167,8 @@ export interface ItemGripConfig {
 
 export const ITEM_GRIP_CONFIG: Record<Exclude<HeldItemId, null>, ItemGripConfig> = {
   candy_cane: {
-    position: [0, 0, 0],
-    rotation: [-Math.PI / 4, 0, 0],
+    position: [0, 0, -0.04],
+    rotation: [Math.PI / 2 - 0.14, 0, 0],
     scale: 1.0,
     gripAnchor: 'bottom',
     twoHanded: false,
@@ -181,8 +181,8 @@ export const ITEM_GRIP_CONFIG: Record<Exclude<HeldItemId, null>, ItemGripConfig>
     twoHanded: false,
   },
   sparkler: {
-    position: [0, 0, 0],
-    rotation: [-Math.PI / 4, 0, 0],
+    position: [0, 0, -0.04],
+    rotation: [Math.PI / 2 - 0.14, 0, 0],
     scale: 1.0,
     gripAnchor: 'bottom',
     twoHanded: false,
@@ -228,7 +228,8 @@ export function computeBox3GripOffset(
   const center = new THREE.Vector3();
   localBox.getCenter(center);
   const anchorY = anchor === 'bottom' ? localBox.min.y : center.y;
-  return [-center.x, -anchorY, -center.z];
+  const anchorZ = anchor === 'bottom' ? 0 : center.z;
+  return [-center.x, -anchorY, -anchorZ];
 }
 
 // Bộ nhớ đệm CanvasTexture theo key cấu hình để chuyển trang phục thời gian thực không giật lag

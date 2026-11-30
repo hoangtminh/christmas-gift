@@ -599,23 +599,21 @@ export default function PlaygroundPage() {
     setActiveSpot(null);
   }, []);
 
+  const lockCanvasPointer = useCallback(() => {
+    if (typeof document === 'undefined' || showTouchControls || cameraMode === 'orbit') return;
+    const canvas = document.querySelector('canvas');
+    if (canvas && document.pointerLockElement !== canvas) {
+      try {
+        Promise.resolve(canvas.requestPointerLock?.()).catch(() => {});
+      } catch {}
+    }
+  }, [showTouchControls, cameraMode]);
+
   const handleCancelSpot = useCallback(() => {
     setActiveSpot(null);
     setTreeClickCoords(null);
-    exitPointerLockSafe();
-  }, [exitPointerLockSafe]);
-
-  const lockCanvasPointer = useCallback(() => {
-    if (typeof document === 'undefined' || showTouchControls) return;
-    setTimeout(() => {
-      const canvas = document.querySelector('canvas');
-      if (canvas && document.pointerLockElement !== canvas) {
-        try {
-          Promise.resolve(canvas.requestPointerLock?.()).catch(() => {});
-        } catch {}
-      }
-    }, 30);
-  }, [showTouchControls]);
+    lockCanvasPointer();
+  }, [lockCanvasPointer]);
 
   const handleCameraModeChange = useCallback((mode: CameraViewMode) => {
     setCameraMode(mode);
@@ -1289,7 +1287,10 @@ export default function PlaygroundPage() {
             {isOwner && tree && (
               <TreePrivacySettingsModal
                 isOpen={privacySettingsOpen}
-                onClose={() => setPrivacySettingsOpen(false)}
+                onClose={() => {
+                  setPrivacySettingsOpen(false);
+                  lockCanvasPointer();
+                }}
                 tree={tree}
                 currentAccessCode={treeAccessCode}
                 currentPrivacyMode={privacyMode}
@@ -1311,7 +1312,7 @@ export default function PlaygroundPage() {
                 isOpen={cardStudioOpen}
                 onClose={() => {
                   setCardStudioOpen(false);
-                  exitPointerLockSafe();
+                  lockCanvasPointer();
                 }}
                 treeId={tree.id}
                 treeTitle={tree.title}
@@ -1322,7 +1323,10 @@ export default function PlaygroundPage() {
 
             <WishDetailModal
               wish={selectedWish}
-              onClose={() => setSelectedWish(null)}
+              onClose={() => {
+                setSelectedWish(null);
+                lockCanvasPointer();
+              }}
               onLikeUpdate={(wishId, newLikes) => {
                 setWishes((prev) =>
                   prev.map((w) => (w.id === wishId ? { ...w, likes: newLikes } : w))
@@ -1332,7 +1336,10 @@ export default function PlaygroundPage() {
 
             <ShareTreeModal
               isOpen={shareModalOpen}
-              onClose={() => setShareModalOpen(false)}
+              onClose={() => {
+                setShareModalOpen(false);
+                lockCanvasPointer();
+              }}
               treeTitle={tree?.title || 'Cây Thông Noel'}
               shareUrl={
                 typeof window !== 'undefined'
@@ -1344,7 +1351,10 @@ export default function PlaygroundPage() {
             {/* 7. MODAL ĐĂNG NHẬP / TẠO TÀI KHOẢN (NẾU KHÁCH CHƯA ĐĂNG NHẬP) */}
             <AuthModal
               isOpen={authModalOpen}
-              onClose={() => setAuthModalOpen(false)}
+              onClose={() => {
+                setAuthModalOpen(false);
+                lockCanvasPointer();
+              }}
             />
           </>
         )}
