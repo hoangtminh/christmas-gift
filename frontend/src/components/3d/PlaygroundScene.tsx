@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { ChristmasTree } from './ChristmasTree';
 import { SnowParticles } from './SnowParticles';
 import { GiftBoxes } from './GiftBoxes';
-import { WishOrnaments, WishItem, PlaygroundTreeTierAccents } from './WishOrnaments';
+import { WishOrnaments, WishItem } from './WishOrnaments';
 import { WoodenTreeSign } from './WoodenTreeSign';
 import { getTreeConfig } from '@/config/trees.config';
 import {
@@ -171,7 +171,6 @@ function TreeClickRaycaster({
   treeGroupRef,
   cameraMode,
   inputPaused,
-  allowUnlockedClick = false,
   suppressPointerLockRef,
   onTreeClick,
   onSelectWish,
@@ -179,7 +178,6 @@ function TreeClickRaycaster({
   treeGroupRef: React.RefObject<THREE.Group | null>;
   cameraMode: CameraViewMode;
   inputPaused?: boolean;
-  allowUnlockedClick?: boolean;
   suppressPointerLockRef?: React.MutableRefObject<boolean>;
   onTreeClick?: (point: THREE.Vector3) => void;
   onSelectWish?: (wish: WishItem) => void;
@@ -196,12 +194,11 @@ function TreeClickRaycaster({
         pointerDownPos.current = null;
         return;
       }
-      if (document.pointerLockElement !== dom && !allowUnlockedClick) {
-        pointerDownPos.current = null;
-        return;
-      }
       const target = e.target as HTMLElement | null;
-      if (target && target.closest('button, a, input, textarea, select, [role="dialog"], [data-hud="true"]')) {
+      if (
+        target !== dom ||
+        target?.closest('button, a, input, textarea, select, [role="dialog"], [data-hud="true"], [data-sonner-toaster]')
+      ) {
         pointerDownPos.current = null;
         return;
       }
@@ -214,7 +211,7 @@ function TreeClickRaycaster({
         return;
       }
       const target = e.target as HTMLElement | null;
-      if (target && target.closest('button, a, input, textarea, select, [role="dialog"], [data-hud="true"]')) {
+      if (target && target.closest('button, a, input, textarea, select, [role="dialog"], [data-hud="true"], [data-sonner-toaster]')) {
         pointerDownPos.current = null;
         return;
       }
@@ -310,7 +307,7 @@ function TreeClickRaycaster({
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
     };
-  }, [camera, gl, treeGroupRef, cameraMode, inputPaused, allowUnlockedClick, suppressPointerLockRef, onTreeClick, onSelectWish]);
+  }, [camera, gl, treeGroupRef, cameraMode, inputPaused, suppressPointerLockRef, onTreeClick, onSelectWish]);
 
   return null;
 }
@@ -587,7 +584,6 @@ export function PlaygroundScene(props: PlaygroundSceneProps) {
               starY={actualStarY}
               reducedMotion={prefersReducedMotion}
             />
-            <PlaygroundTreeTierAccents treeGroupRef={treeGroupRef} treeStyle={treeStyle} />
             {wishes && onSelectWish && (
               <WishOrnaments
                 wishes={wishes}
@@ -605,7 +601,6 @@ export function PlaygroundScene(props: PlaygroundSceneProps) {
             inputPaused={
               inputPaused || !!activeSpot || Boolean(heldDecorType) || isDeleteDecorMode || activeHotbarSlot !== 1
             }
-            allowUnlockedClick={showTouchControls}
             suppressPointerLockRef={suppressPointerLockRef}
             onTreeClick={onTreeClick}
             onSelectWish={onSelectWish}

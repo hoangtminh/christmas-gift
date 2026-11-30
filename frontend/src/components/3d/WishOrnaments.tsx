@@ -65,7 +65,6 @@ function collectTreeSurfaceMeshes(treeGroup: THREE.Group, styleKey = ''): THREE.
       const n = (curr.name || '').toLowerCase();
       if (
         n === 'wish-ornament-group' ||
-        n === 'tree-tier-accent-group' ||
         n.includes('fairy') ||
         n.includes('sparkle') ||
         n.includes('bloom') ||
@@ -489,109 +488,6 @@ export function WishOrnaments({
           treeGroupRef={treeGroupRef}
           treeStyle={treeStyle}
           reducedMotion={reducedMotion}
-        />
-      ))}
-    </group>
-  );
-}
-
-interface TierAccentSpec {
-  id: string;
-  decorId: string;
-  y: number;
-  angle: number;
-  baseRadius: number;
-}
-
-const THREE_TIER_ACCENTS: TierAccentSpec[] = [
-  // Tầng dưới (ngang tầm mắt người chơi): gift_box, present_sphere, snowman, wreath
-  { id: 'tier-l-1', decorId: 'gift_box', y: 1.35, angle: 0.25, baseRadius: 1.18 },
-  { id: 'tier-l-2', decorId: 'present_sphere', y: 1.48, angle: 1.3, baseRadius: 1.12 },
-  { id: 'tier-l-3', decorId: 'snowman', y: 1.38, angle: 2.35, baseRadius: 1.16 },
-  { id: 'tier-l-4', decorId: 'wreath', y: 1.5, angle: 3.4, baseRadius: 1.1 },
-  { id: 'tier-l-5', decorId: 'present_sphere', y: 1.42, angle: 4.45, baseRadius: 1.14 },
-  { id: 'tier-l-6', decorId: 'gift_box', y: 1.46, angle: 5.5, baseRadius: 1.12 },
-
-  // Tầng giữa (tạo điểm nhấn ấm áp): gingerbread, cookie, hot_cocoa, lantern_mini
-  { id: 'tier-m-1', decorId: 'gingerbread', y: 2.32, angle: 0.75, baseRadius: 0.85 },
-  { id: 'tier-m-2', decorId: 'lantern_mini', y: 2.48, angle: 1.8, baseRadius: 0.8 },
-  { id: 'tier-m-3', decorId: 'cookie', y: 2.28, angle: 2.85, baseRadius: 0.88 },
-  { id: 'tier-m-4', decorId: 'hot_cocoa', y: 2.44, angle: 3.9, baseRadius: 0.82 },
-  { id: 'tier-m-5', decorId: 'lantern_mini', y: 2.36, angle: 4.95, baseRadius: 0.84 },
-  { id: 'tier-m-6', decorId: 'gingerbread', y: 2.46, angle: 5.95, baseRadius: 0.8 },
-
-  // Tầng trên & ngọn (nhẹ, mảnh, bắt sáng tốt): candy_cane, bell
-  { id: 'tier-u-1', decorId: 'bell', y: 3.28, angle: 0.4, baseRadius: 0.56 },
-  { id: 'tier-u-2', decorId: 'candy_cane', y: 3.45, angle: 1.97, baseRadius: 0.5 },
-  { id: 'tier-u-3', decorId: 'bell', y: 3.32, angle: 3.54, baseRadius: 0.54 },
-  { id: 'tier-u-4', decorId: 'candy_cane', y: 3.42, angle: 5.11, baseRadius: 0.52 },
-];
-
-function SingleTierAccent({
-  spec,
-  treeGroupRef,
-  treeStyle,
-}: {
-  spec: TierAccentSpec;
-  treeGroupRef?: React.RefObject<THREE.Group>;
-  treeStyle?: string;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const snappedKeyRef = useRef('');
-  const raycaster = useMemo(() => new THREE.Raycaster(), []);
-  const decor = useMemo(() => getDecorationById(spec.decorId), [spec.decorId]);
-  const dirX = Math.cos(spec.angle);
-  const dirZ = Math.sin(spec.angle);
-
-  useFrame(() => {
-    if (!groupRef.current || !treeGroupRef?.current) return;
-    const key = `${spec.id}:${treeStyle || ''}`;
-    if (snappedKeyRef.current === key) return;
-    const snapped = snapPointOntoTreeSurface(treeGroupRef.current, dirX, spec.y, dirZ, raycaster, treeStyle || '');
-    if (snapped) {
-      groupRef.current.position.copy(snapped);
-      snappedKeyRef.current = key;
-    }
-  });
-
-  return (
-    <group
-      ref={groupRef}
-      name="tree-tier-accent-group"
-      position={[dirX * spec.baseRadius, spec.y, dirZ * spec.baseRadius]}
-      rotation={[0, -spec.angle + Math.PI / 2, 0]}
-    >
-      <Suspense fallback={null}>
-        <OrnamentModel3D
-          modelUrl={decor.modelUrl}
-          targetSize={decor.targetSize * 1.15}
-          hovered={false}
-          glowColor="#fde047"
-          interactive={false}
-        />
-      </Suspense>
-    </group>
-  );
-}
-
-/**
- * Trang trí sẵn 10 mẫu phụ kiện KayKit chia đều theo 3 tầng tán cây thông trong Playground
- */
-export function PlaygroundTreeTierAccents({
-  treeGroupRef,
-  treeStyle,
-}: {
-  treeGroupRef?: React.RefObject<THREE.Group>;
-  treeStyle?: string;
-}) {
-  return (
-    <group name="playground-tree-tier-accents">
-      {THREE_TIER_ACCENTS.map((spec) => (
-        <SingleTierAccent
-          key={spec.id}
-          spec={spec}
-          treeGroupRef={treeGroupRef}
-          treeStyle={treeStyle}
         />
       ))}
     </group>

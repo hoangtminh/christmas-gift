@@ -290,7 +290,7 @@ export function PlaygroundHUD(props: PlaygroundHUDProps) {
         {!isPointerLocked && !modalPaused && !showTouchControls && (
           <div className="fixed top-14 md:top-3.5 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
             <div className="px-3.5 py-1.5 rounded-lg bg-[#0E2240] border border-[#F8AD1E]/45 text-[11px] sm:text-xs font-baloo font-semibold text-[#EED6BB] shadow-[inset_0_2px_0_rgba(248,250,252,0.45),0_8px_18px_rgba(4,10,22,0.75)] whitespace-nowrap">
-              Click vào màn hình để tiếp tục xoay góc nhìn
+              Click vào cây để chọn vị trí • Click khoảng trống để khóa chuột xoay góc nhìn
             </div>
           </div>
         )}

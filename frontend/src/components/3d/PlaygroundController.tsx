@@ -442,6 +442,7 @@ export function PlaygroundController({
     const dom = gl.domElement;
     let pointerDownPos: { x: number; y: number } | null = null;
     let placedOnDown = false;
+    let suppressCanvasClick = false;
 
     const onContextMenu = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
@@ -528,7 +529,10 @@ export function PlaygroundController({
       if (modalPaused) return;
 
       const target = e.target as HTMLElement | null;
-      if (target && target.closest('button, a, input, textarea, select, [role="dialog"], [data-hud="true"]')) {
+      if (
+        target !== dom ||
+        target?.closest('button, a, input, textarea, select, [role="dialog"], [data-hud="true"], [data-sonner-toaster]')
+      ) {
         return;
       }
 
@@ -538,12 +542,10 @@ export function PlaygroundController({
         lastPointer.current = { x: e.clientX, y: e.clientY };
         pointerDownPos = { x: e.clientX, y: e.clientY };
         placedOnDown = false;
+        suppressCanvasClick = false;
 
-        // Chuẩn Minecraft: click vào khung cảnh 3D khi chưa khóa chuột -> khóa chuột để vào chơi
+        // Cho phép kéo chuột xoay camera hoặc click thẳng chọn vị trí trên cây khi chưa khóa chuột
         if (!isDeleteDecorMode && !allowUnlockedClick && document.pointerLockElement !== dom) {
-          try {
-            Promise.resolve(dom.requestPointerLock?.()).catch(() => { });
-          } catch { }
           return;
         }
 
@@ -627,6 +629,9 @@ export function PlaygroundController({
         const dragDist = pointerDownPos
           ? Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y)
           : 999;
+        if (!wasLocked && dragDist > 6) {
+          suppressCanvasClick = true;
+        }
         isMouseDown.current = false;
         lastPointer.current = null;
         pointerDownPos = null;
@@ -664,11 +669,34 @@ export function PlaygroundController({
       }
     };
 
+    const onCanvasClick = (e: MouseEvent) => {
+      if (e.button !== 0 || modalPaused || inputPaused || e.target !== dom) {
+        suppressCanvasClick = false;
+        return;
+      }
+      const suppressedByTree = Boolean(suppressPointerLockRef?.current);
+      if (suppressPointerLockRef) suppressPointerLockRef.current = false;
+
+      if (suppressCanvasClick || suppressedByTree) {
+        suppressCanvasClick = false;
+        return;
+      }
+      suppressCanvasClick = false;
+
+      // Chỉ khóa chuột khi người chơi click vào vùng trống ngoài cây thông (không kéo chuột)
+      if (!isDeleteDecorMode && !allowUnlockedClick && cameraMode !== 'orbit' && document.pointerLockElement !== dom) {
+        try {
+          Promise.resolve(dom.requestPointerLock?.()).catch(() => {});
+        } catch {}
+      }
+    };
+
     window.addEventListener('contextmenu', onContextMenu);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointerup', onPointerUp);
+    dom.addEventListener('click', onCanvasClick);
     dom.addEventListener('wheel', onWheel, { passive: true });
 
     return () => {
@@ -677,6 +705,7 @@ export function PlaygroundController({
       window.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
+      dom.removeEventListener('click', onCanvasClick);
       dom.removeEventListener('wheel', onWheel);
     };
   }, [

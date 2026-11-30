@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import { RefreshCw, Trees, AlertTriangle } from 'lucide-react';
 import { api } from '@/lib/api';
 import { sound } from '@/lib/sound';
+import { releasePointerLock } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useFestiveCelebration } from '@/hooks/useFestiveCelebration';
 import {
@@ -424,11 +425,7 @@ export default function PlaygroundPage() {
   );
 
   const exitPointerLockSafe = useCallback(() => {
-    if (typeof document !== 'undefined' && document.pointerLockElement) {
-      try {
-        document.exitPointerLock?.();
-      } catch {}
-    }
+    releasePointerLock();
   }, []);
 
   const showHotbarLabel = useCallback((slot: HotbarSlot) => {
@@ -581,28 +578,32 @@ export default function PlaygroundPage() {
   }, [tree?.id, accessToken, isOwner, isCommunity, multiplayerStatus, characterType, requestEntry]);
 
   // Click lên tán cây để chọn điểm treo thiệp
-  const handleTreeClick = (point: THREE.Vector3) => {
-    if (cardStudioOpen || selectedWish) return;
+  const handleTreeClick = useCallback(
+    (point: THREE.Vector3) => {
+      if (cardStudioOpen || selectedWish) return;
 
-    sound.playBellChime();
-    setActiveSpot(point.clone());
+      sound.playBellChime();
+      setActiveSpot(point.clone());
 
-    setTreeClickCoords({
-      x: Number(point.x.toFixed(3)),
-      y: Number(point.y.toFixed(3)),
-      z: Number(point.z.toFixed(3)),
-    });
-  };
+      setTreeClickCoords({
+        x: Number(point.x.toFixed(3)),
+        y: Number(point.y.toFixed(3)),
+        z: Number(point.z.toFixed(3)),
+      });
+    },
+    [cardStudioOpen, selectedWish],
+  );
 
-  const handleConfirmSpot = () => {
+  const handleConfirmSpot = useCallback(() => {
     setCardStudioOpen(true);
     setActiveSpot(null);
-  };
+  }, []);
 
-  const handleCancelSpot = () => {
+  const handleCancelSpot = useCallback(() => {
     setActiveSpot(null);
     setTreeClickCoords(null);
-  };
+    exitPointerLockSafe();
+  }, [exitPointerLockSafe]);
 
   const lockCanvasPointer = useCallback(() => {
     if (typeof document === 'undefined' || showTouchControls) return;
@@ -876,7 +877,7 @@ export default function PlaygroundPage() {
           return;
         }
         if (activeSpot) {
-          setActiveSpot(null);
+          handleCancelSpot();
           return;
         }
         if (heldDecorType || isDeleteDecorMode) {
@@ -986,6 +987,7 @@ export default function PlaygroundPage() {
     handleSelectHotbarSlot,
     showHotbarLabel,
     lockCanvasPointer,
+    handleCancelSpot,
   ]);
 
   const ownerName = tree?.user?.displayName || tree?.user?.username || 'Cộng đồng';
@@ -1126,6 +1128,9 @@ export default function PlaygroundPage() {
       wishes,
       selectedWish,
       activeSpot,
+      handleTreeClick,
+      handleConfirmSpot,
+      handleCancelSpot,
       characterType,
       characterAppearance,
       useModularWardrobe,
@@ -1304,7 +1309,10 @@ export default function PlaygroundPage() {
             {tree && (
               <CardStudioModal
                 isOpen={cardStudioOpen}
-                onClose={() => setCardStudioOpen(false)}
+                onClose={() => {
+                  setCardStudioOpen(false);
+                  exitPointerLockSafe();
+                }}
                 treeId={tree.id}
                 treeTitle={tree.title}
                 onWishCreated={loadData}

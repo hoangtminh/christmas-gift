@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { sound } from '@/lib/sound';
+import { releasePointerLock } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useFullscreen } from '@/hooks/useFullscreen';
 import { useTreeEnvironment } from '@/hooks/useTreeEnvironment';
@@ -153,6 +154,8 @@ export default function HomePage() {
   const handleCancelSpot = useCallback(() => {
     sound.playLikePop();
     setActiveSpot(null);
+    setTreeClickCoords(null);
+    releasePointerLock(true);
   }, []);
 
   const handleSelectWishById = useCallback(
@@ -353,7 +356,10 @@ export default function HomePage() {
         {tree && cardStudioMounted && (
           <CardStudioModal
             isOpen={cardStudioOpen}
-            onClose={() => setCardStudioOpen(false)}
+            onClose={() => {
+              setCardStudioOpen(false);
+              releasePointerLock(true);
+            }}
             treeId={tree.id}
             treeTitle={tree.title}
             onWishCreated={loadData}

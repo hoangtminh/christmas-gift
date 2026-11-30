@@ -149,15 +149,20 @@ export function GlbTree({
   const pointerDownPos = useRef<{ x: number; y: number } | null>(null);
 
   const handlePointerDown = (e: any) => {
+    if (e.button !== 0) return;
     e.stopPropagation();
     pointerDownPos.current = { x: e.clientX, y: e.clientY };
   };
 
   const handlePointerUp = (e: any) => {
+    if (e.button !== 0) {
+      pointerDownPos.current = null;
+      return;
+    }
     e.stopPropagation();
     if (pointerDownPos.current) {
       const dist = Math.hypot(e.clientX - pointerDownPos.current.x, e.clientY - pointerDownPos.current.y);
-      if (dist < 6 && onTreeClick) {
+      if (dist <= 8 && onTreeClick) {
         const surfacePoint = e.point.clone();
         const radial = new THREE.Vector3(surfacePoint.x, 0, surfacePoint.z);
         if (radial.lengthSq() > 0.0001) {
