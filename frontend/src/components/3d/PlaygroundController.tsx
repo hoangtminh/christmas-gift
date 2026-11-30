@@ -225,9 +225,9 @@ export function PlaygroundController({
 
   // Góc xoay camera điều khiển bằng chuột (TPS, FPS, Selfie)
   const cameraYaw = useRef<number>(0);
-  const cameraPitch = useRef<number>(0.1);
-  const cameraDistance = useRef<number>(3.2);
-  const selfieDistance = useRef<number>(2.5);
+  const cameraPitch = useRef<number>(0.14);
+  const cameraDistance = useRef<number>(4.2);
+  const selfieDistance = useRef<number>(3.3);
   const lastPointer = useRef<{ x: number; y: number } | null>(null);
 
   // Bắt phím bàn phím
@@ -450,6 +450,15 @@ export function PlaygroundController({
       e.preventDefault();
     };
 
+    const updateLookAngles = (dx: number, dy: number, sens: number) => {
+      cameraYaw.current -= dx * sens;
+      if (cameraMode === 'first-person') {
+        cameraPitch.current = Math.max(-1.35, Math.min(1.42, cameraPitch.current - dy * sens));
+      } else {
+        cameraPitch.current = Math.max(-0.45, Math.min(1.15, cameraPitch.current + dy * sens));
+      }
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       if (cameraMode === 'orbit' || inputPaused) return;
 
@@ -462,15 +471,7 @@ export function PlaygroundController({
         const dy = e.clientY - lastPointer.current.y;
         lastPointer.current = { x: e.clientX, y: e.clientY };
 
-        const dragSens = 0.0045;
-        cameraYaw.current -= dx * dragSens;
-        if (cameraMode === 'first-person') {
-          cameraPitch.current = Math.max(-1.35, Math.min(1.42, cameraPitch.current - dy * dragSens));
-        } else if (cameraMode === 'selfie') {
-          cameraPitch.current = Math.max(-0.85, Math.min(0.95, cameraPitch.current + dy * dragSens));
-        } else {
-          cameraPitch.current = Math.max(-0.85, Math.min(1.25, cameraPitch.current + dy * dragSens));
-        }
+        updateLookAngles(dx, dy, 0.0045);
         return;
       }
 
@@ -485,16 +486,7 @@ export function PlaygroundController({
 
       if (Math.abs(dx) > 120 || Math.abs(dy) > 120) return;
 
-      const sens = 0.003;
-      cameraYaw.current -= dx * sens;
-
-      if (cameraMode === 'first-person') {
-        cameraPitch.current = Math.max(-1.35, Math.min(1.42, cameraPitch.current - dy * sens));
-      } else if (cameraMode === 'selfie') {
-        cameraPitch.current = Math.max(-0.85, Math.min(0.95, cameraPitch.current + dy * sens));
-      } else {
-        cameraPitch.current = Math.max(-0.85, Math.min(1.25, cameraPitch.current + dy * sens));
-      }
+      updateLookAngles(dx, dy, 0.003);
     };
 
     const onPointerLeave = () => {
@@ -1097,22 +1089,33 @@ export function PlaygroundController({
     const bobPhase = state.clock.elapsedTime * bobFreq;
     const bobAmp = isMovingNow && isGrounded.current ? (running ? 0.032 : 0.02) : 0;
 
-    if (cameraMode === 'third-person') {
-      const dist = cameraDistance.current;
-      const camYOffset = 0.95 * characterScale;
-      const camX = cx + Math.sin(cameraYaw.current) * dist * Math.cos(cameraPitch.current);
-      const camZ = cz + Math.cos(cameraYaw.current) * dist * Math.cos(cameraPitch.current);
+    const isModularRig = characterType === 'minecraft' || useModularWardrobe;
+    const baseHeadY = isKnockedDown
+      ? 0.28
+      : isModularRig
+        ? 0.77
+        : characterType === 'snowman'
+          ? 0.84
+          : characterType === 'reindeer'
+            ? 0.82
+            : 0.78;
+    const headY = cy + baseHeadY * characterScale;
+
+    if (cameraMode === 'third-person' || cameraMode === 'selfie') {
+      const dist = cameraMode === 'selfie' ? selfieDistance.current : cameraDistance.current;
+      const pitch = Math.max(-0.45, Math.min(1.15, cameraPitch.current));
+      const cosPitch = Math.cos(pitch);
+      const camX = cx + Math.sin(cameraYaw.current) * dist * cosPitch;
+      const camZ = cz + Math.cos(cameraYaw.current) * dist * cosPitch;
 
       const groundAtCam = getSnowGroundElevation(camX, camZ);
-      const minCamY = Math.max(groundAtCam + 0.35, cy + 0.25);
-      const camY = Math.max(minCamY, cy + camYOffset + Math.sin(cameraPitch.current) * dist);
-
-      const lookAtY = cy + 0.65 * characterScale - Math.sin(cameraPitch.current) * (dist * 0.28 + 0.6);
+      const minCamY = groundAtCam + 0.32;
+      const camY = Math.max(minCamY, headY + Math.sin(pitch) * dist);
 
       camera.position.set(camX, camY, camZ);
-      camera.lookAt(cx, lookAtY, cz);
+      camera.lookAt(cx, headY, cz);
     } else if (cameraMode === 'first-person') {
-      const eyeHeight = (isKnockedDown ? 0.28 : 0.78) * characterScale + Math.sin(bobPhase * 2) * bobAmp;
+      const eyeHeight = baseHeadY * characterScale + Math.sin(bobPhase * 2) * bobAmp;
       camera.position.set(cx, cy + eyeHeight, cz);
 
       const lookDist = 5.0;
@@ -1122,22 +1125,6 @@ export function PlaygroundController({
 
       camera.lookAt(lookX, lookY, lookZ);
       charRotY.current = cameraYaw.current + Math.PI;
-    } else if (cameraMode === 'selfie') {
-      const selfieDist = selfieDistance.current;
-      const camX = cx + Math.sin(cameraYaw.current) * selfieDist * Math.cos(cameraPitch.current);
-      const camZ = cz + Math.cos(cameraYaw.current) * selfieDist * Math.cos(cameraPitch.current);
-
-      const groundAtCam = getSnowGroundElevation(camX, camZ);
-      const minCamY = Math.max(groundAtCam + 0.3, cy + 0.25);
-      const camY = Math.max(
-        minCamY,
-        cy + 0.75 * characterScale + Math.sin(cameraPitch.current) * (selfieDist * 0.65 + 0.3),
-      );
-
-      const selfieLookY = cy + 0.65 * characterScale - Math.sin(cameraPitch.current) * (selfieDist * 0.32 + 0.6);
-
-      camera.position.set(camX, camY, camZ);
-      camera.lookAt(cx, selfieLookY, cz);
     }
 
     // 3B. Cập nhật tay cầm vật phẩm Góc nhìn thứ 1 (First-Person Viewmodel + View Bobbing)
